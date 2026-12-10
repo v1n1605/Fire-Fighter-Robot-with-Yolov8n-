@@ -1,0 +1,67 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Dashboard admin{% endblock %}
+{% block head %}<meta name="csrf-token" content="{{ csrf }}">{% endblock %}
+{% block nav %}
+  <a href="{{ url_for('index') }}">Monitoring</a>
+  <form action="{{ url_for('robot_dashboard.logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}"><button type="submit">Keluar</button>
+  </form>
+{% endblock %}
+{% block main %}
+  <div class="intro"><div><p class="kicker">RUANG ADMIN</p><h1>Dashboard admin</h1><p class="subtitle">Periksa perangkat dan kelola data deteksi.</p></div></div>
+  <section aria-labelledby="device-title">
+    <div class="section-head"><h2 id="device-title">Status perangkat dan layanan</h2></div>
+    <p id="device-feedback" role="status"></p><div class="stats" id="devices"><p>Memuat status perangkat…</p></div>
+  </section>
+  <section class="panel section" aria-labelledby="charts-title">
+    <div class="section-head">
+      <div><h2 id="charts-title">Grafik deteksi</h2><p id="metrics-summary" role="status">Memuat data grafik…</p></div>
+      <label class="period">Periode <select id="period"><option value="7">7 hari</option><option value="14">14 hari</option><option value="30">30 hari</option></select></label>
+    </div>
+    <div class="summary-grid">
+      <div><span>Jumlah kejadian</span><strong id="total-metric">—</strong></div>
+      <div><span>Hari dengan kejadian</span><strong id="active-metric">—</strong></div>
+      <div><span>Rata-rata cakupan per kejadian</span><strong id="average-metric">—</strong></div>
+    </div>
+    <div class="chart-grid">
+      <div class="chart"><h3>Kejadian per hari</h3><div id="count-chart"></div></div>
+      <div class="chart"><h3>Rata-rata luas kotak deteksi</h3><div id="area-chart"></div></div>
+    </div>
+    <details class="chart-details"><summary>Lihat angka per hari</summary><div class="table-wrap" tabindex="0" aria-label="Data grafik"><table><thead><tr><th>Tanggal</th><th>Kejadian</th><th>Rata-rata luas</th></tr></thead><tbody id="metric-rows"></tbody></table></div></details>
+  </section>
+  <section class="panel section">
+    <div class="section-head">
+      <div><h2>Riwayat deteksi</h2><p>Catatan deteksi tersimpan di MySQL.</p></div>
+      <button class="primary" id="add-record" type="button">Tambah catatan</button>
+    </div>
+    <p id="admin-feedback" role="status"></p>
+    <form class="filters" id="history-filters">
+      <label>Cari ID, tanggal, atau waktu<input name="q" type="search" maxlength="32" placeholder="Contoh: 12 atau 14:05"></label>
+      <label>Dari tanggal<input name="from" type="date"></label>
+      <label>Sampai tanggal<input name="to" type="date"></label>
+      <button type="submit">Terapkan</button><button type="reset">Reset</button>
+    </form>
+    <div class="table-wrap" tabindex="0" aria-label="Tabel pengelolaan riwayat">
+      <table><thead><tr><th scope="col">ID</th><th scope="col">Tanggal</th><th scope="col">Waktu</th><th scope="col">Luas kotak deteksi</th><th scope="col">Foto</th><th scope="col">Tindakan</th></tr></thead><tbody id="admin-records"></tbody></table>
+    </div>
+    <div class="paging"><button id="previous-page" type="button" disabled>Sebelumnya</button><span id="page-label">Halaman 1</span><button id="next-page" type="button" disabled>Berikutnya</button></div>
+  </section>
+  <dialog id="record-dialog" aria-labelledby="form-title">
+    <form id="record-form" class="fields">
+      <h2 id="form-title">Tambah catatan</h2>
+      <label>Tanggal<input type="date" id="record-date" data-today="{{ today }}" name="tanggal" required></label>
+      <label>Waktu<input type="time" name="waktu" required step="1"></label>
+      <label>Luas kotak deteksi (%)<input type="number" name="besaran_api" min="0" max="100" step="0.01" required></label>
+      <p id="form-feedback" role="alert"></p>
+      <div class="actions"><button type="button" data-close>Batal</button><button type="submit" class="primary">Simpan</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <form id="delete-form" class="fields">
+      <h2 id="delete-title">Hapus catatan?</h2>
+      <p id="delete-description"></p><p id="delete-feedback" role="alert"></p>
+      <div class="actions"><button type="button" data-close>Batal</button><button type="submit" class="danger">Hapus catatan</button></div>
+    </form>
+  </dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='dashboard/admin.js') }}"></script>{% endblock %}

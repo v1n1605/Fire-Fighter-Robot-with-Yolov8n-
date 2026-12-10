@@ -1,0 +1,29 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Monitoring{% endblock %}
+{% block nav %}<a href="{{ url_for('robot_dashboard.admin') }}">Masuk admin</a>{% endblock %}
+{% block main %}
+  <div class="intro">
+    <div><p class="kicker">SISTEM DETEKSI API</p><h1>Monitoring robot</h1><p class="subtitle">Pantau pembacaan sensor dan hasil deteksi kamera.</p></div>
+    <span class="pill unknown" id="stream-state">Menunggu data</span>
+  </div>
+  <section class="panel alarm" id="alarm-panel" data-state="unknown" aria-labelledby="alarm-heading">
+    <div class="alarm-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4 29 27H3L16 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 12v7m0 4v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+    <div><h2 id="alarm-heading">Status sensor api</h2><strong id="alert-state" aria-live="polite">Belum diketahui</strong><p id="sensor-detail">Menunggu telemetri ESP32.</p></div>
+    <div class="alarm-meta"><strong id="system-mode">—</strong><p id="last-report">Pembaruan sensor: —</p></div>
+  </section>
+  <div class="monitor-grid">
+  <section class="panel section">
+    <div class="section-head"><div><h2>Tangkapan terakhir</h2><p id="capture-time">Waktu tangkapan: —</p></div></div>
+    <div class="capture"><p id="capture-placeholder">Belum ada tangkapan kamera.</p><img id="capture-preview" alt="Tangkapan terakhir dari kamera robot" hidden></div>
+    <div class="capture-caption"><strong id="detection-result">Belum ada tangkapan</strong><p id="detected-area">Luas kotak deteksi: —</p></div>
+  </section>
+  <section class="panel section">
+    <div class="section-head"><div><h2>Riwayat deteksi</h2><p>Hingga 10 kejadian terbaru.</p></div></div>
+    <p id="public-feedback" role="status">Memuat riwayat…</p>
+    <div class="table-wrap" tabindex="0" aria-label="Tabel riwayat deteksi">
+      <table class="compact-history"><thead><tr><th scope="col">Kejadian</th><th scope="col">Cakupan</th><th scope="col">Foto</th></tr></thead><tbody id="public-records"></tbody></table>
+    </div>
+  </section>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='dashboard/monitor.js') }}"></script>{% endblock %}

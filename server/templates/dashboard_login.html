@@ -1,0 +1,22 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Masuk admin{% endblock %}
+{% block nav %}<a href="{{ url_for('index') }}">Monitoring</a>{% endblock %}
+{% block main %}
+  <section class="panel section login">
+    <p class="kicker">INFERNOGUARD</p>
+    <h1>Masuk admin</h1>
+    {% if configured %}
+      <p class="subtitle">Masuk untuk mengelola riwayat deteksi dan memeriksa perangkat.</p>
+      {% if error %}<p class="feedback error" role="alert">{{ error }}</p>{% endif %}
+      <form method="post" class="fields">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label>Nama pengguna<input name="username" autocomplete="username" maxlength="128" required autofocus></label>
+        <label>Kata sandi<input name="password" type="password" autocomplete="current-password" maxlength="512" required></label>
+        <button class="primary" type="submit">Masuk</button>
+      </form>
+    {% else %}
+      <p class="feedback error" role="status">{{ config_message or "Akses admin belum dikonfigurasi di server." }}</p>
+      <a href="{{ url_for('index') }}">Kembali ke monitoring</a>
+    {% endif %}
+  </section>
+{% endblock %}

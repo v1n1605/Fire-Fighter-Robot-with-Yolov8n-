@@ -8,7 +8,6 @@ import uuid
 import cv2
 from flask import Flask, jsonify, render_template
 from flask_cors import CORS
-from huggingface_hub import hf_hub_download
 import mysql.connector
 import numpy as np
 import paho.mqtt.client as mqtt
@@ -19,15 +18,17 @@ from ultralytics import YOLO
 app = Flask(__name__)
 CORS(app)
 
-# Otomatis unduh (tersimpan di cache lokal) dan muat best.pt dari Hugging Face
-ckpt = hf_hub_download(repo_id="rabahdev/fire-smoke-yolov8n", filename="best.pt")
-model = YOLO(ckpt)
+# Muat model lokal best.pt di folder proyek (satu tingkat di atas folder server)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.abspath(os.path.join(BASE_DIR, "..", "best.pt"))
+model = YOLO(MODEL_PATH)
+print(f"Model lokal dimuat: {MODEL_PATH}")
 print("Daftar kelas model:", model.names)
 
 # =========================================================================
 # KONFIGURASI HTTP ESP32-CAM & MQTT HIVEMQ (TANPA DHT & TANPA LED RGB)
 # =========================================================================
-ESP_CAM_URL = "http://10.178.52.68/capture"
+ESP_CAM_URL = "http://10.54.206.68/capture"
 MQTT_BROKER = "broker.hivemq.com"
 MQTT_PORT = 1883
 MQTT_TOPIC_FLAME = "infernoguard/flame"
@@ -49,9 +50,9 @@ LATEST_PREVIEW_PATH = os.path.join("static", "latest_capture.jpg")
 
 DB_CONFIG = {
     "host": "localhost",
-    "port": 3307,
+    "port": 3306,
     "user": "root",
-    "password": "kzoinucd",
+    "password": "",
     "database": "api_robot",
 }
 
@@ -106,7 +107,7 @@ def is_fire_class(cls_id):
   cls_name = str(model.names.get(cls_id, "")).lower()
   if "smoke" in cls_name or "asap" in cls_name:
     return False
-  return "fire" in cls_name or "api" in cls_name
+  return "fire" in cls_name or "api" in cls_name or "flame" in cls_name
 
 
 def draw_fire_only_boxes(frame, fire_boxes):
@@ -417,4 +418,6 @@ def get_history():
 if __name__ == "__main__":
   threading.Thread(target=start_mqtt_thread, daemon=True).start()
   threading.Thread(target=status_10s_logger, daemon=True).start()
-  app.run(host="0.0.0.0", port=5000, debug=False)
+  app.run(host="127.0.0.1", port=8000, debug=False, use_reloader=False)
+
+  # app.run(host="0.0.0.0", port=5000, debug=False)

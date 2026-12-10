@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · InfernoGuard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='dashboard/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip" href="#content">Ke konten</a>
+  <header class="top"><div class="wrap top-row">
+    <a class="brand" href="{{ url_for('index') }}"><span class="mark" aria-hidden="true">IG</span>InfernoGuard</a>
+    <nav aria-label="Navigasi utama">{% block nav %}{% endblock %}</nav>
+  </div></header>
+  <main class="wrap main" id="content">{% block main %}{% endblock %}</main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -2,3 +2,7 @@ __pycache__/
 *.py[cod]
 *.log
 .DS_Store
+.venv/
+server/.session_key
+server/app.py.before_dashboards
+
